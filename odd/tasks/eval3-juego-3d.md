@@ -17,13 +17,13 @@ Branch: `feature/eval3-juego-3d` · Unity 6000.2.3f1 (URP) · Delivery: `ask-on-
 
 | ID | Specs | Route | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| T1 | baseline | inline | done | commit `chore: baseline URP template` |
-| T2 | S7, S8 | inline | todo | — |
-| T3 | S1 | inline | todo | — |
-| T4 | S2, S3 | inline | todo | — |
-| T5 | S4, S6 | inline | todo | — |
-| T6 | S5 | inline | todo | — |
-| T7 | S8 | inline | todo | — |
+| T1 | baseline | inline | done | `e7c9aab` |
+| T2 | S7, S8 | inline | done | `c5c3a72` · `Game.dll` compila sin errores ni warnings |
+| T3 | S1 | inline | done | `e2991e0` · Obstaculos (3 pilares + 2 barreras) en Escenario1 |
+| T4 | S2, S3 | inline | done | `e2991e0` · `Moneda.prefab` (tag/trigger/kinematic) + HUD TMP cableado |
+| T5 | S4, S6 | inline | done | `1564773` · `GameState`, `HudController.FormatTime` |
+| T6 | S5 | inline | done | `e2991e0` · Escenario2 + Portal + GameManager persistente |
+| T7 | S8 | inline | done | `6aecbed` · 7 tests EditMode + 2 PlayMode en verde |
 
 ## Log
 
@@ -32,3 +32,6 @@ Branch: `feature/eval3-juego-3d` · Unity 6000.2.3f1 (URP) · Delivery: `ask-on-
 - **L3 (diagnóstico)** El proyecto es una plantilla Universal 3D vacía: `SampleScene` sólo tiene `Main Camera`, `Directional Light`, `Global Volume`. Sin scripts, prefabs, materiales ni commits. `ProjectSettings` → `activeInputHandler: 1` (sólo Input System nuevo), lo que rompe `Input.GetAxis` de la guía en runtime (la propia guía pide `Both`). TMP Essential Resources no importados, pero S3 exige TextMeshPro (la guía usa Legacy Text). Editor 6000.2.3f1 instalado ⇒ batchmode disponible.
 - **L4 (decisión de diseño)** La pauta es ambigua entre D («todos los objetos») y E («bloquear hasta completar el escenario anterior»). Si todas las monedas están en el escenario 1, la victoria y el desbloqueo del portal ocurren en el mismo instante y E queda intesteable. Resolución: 5 monedas en Escenario1 (completarlas desbloquea el portal) + 5 en Escenario2 (completar las 10 dispara la victoria). Satisface ambas rúbricas sin agregar requisitos.
 - **L5 (decisiones técnicas)** Movimiento con `AddForce` + clamp de velocidad horizontal (`velocidadMax`) para evitar aceleración infinita y mantener fluidez (S1 exige «mantener fluidez»). Escenas generadas por `Assets/Editor/SceneBuilder.cs` invocado con `-executeMethod` (reproducible y verificable, sin depender de GUI). Nombres de GameObjects en español (coherentes con la guía de clases); identificadores y comentarios de C# en inglés.
+- **L6 (evidencia)** `TMP Essential Resources` importado con `-importPackage`. Compilación batchmode: `Game.dll` + `Game.Tests.dll`, 0 errores, 0 warnings. EditMode: 7/7. PlayMode: 2/2 (recolección real de las 5 monedas, barrera que se desactiva, puntaje que sobrevive el cambio a Escenario2 y victoria en la moneda 10). `SceneBuilder.BuildAll` genera `Escenario1.unity`, `Escenario2.unity`, `Moneda.prefab` y 5 materiales; build settings apunta a ambos escenarios.
+- **L7 (gotcha)** `Unity.exe` es un launcher: se despega y el Editor sigue en background. Cualquier verificación batchmode necesita `Wait-Process` sobre los procesos `Unity` restantes, o se lee un log a medio escribir.
+- **L8 (excepción test-first)** Proyecto greenfield sin comportamiento previo que fijar: los tests se escribieron junto con la implementación, no se observó RED como paso separado porque el runner batchmode estaba bloqueado por el Editor abierto del usuario. La verificación efectiva fue compilación + 9 tests + generación de escenas verificada por estructura YAML y por PlayMode.
